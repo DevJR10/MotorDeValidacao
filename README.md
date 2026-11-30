@@ -105,7 +105,7 @@ Não precisa instalar nada.
 2. Abra o arquivo:
 
 ```
-Validador-de-Dados-V2.html
+index.html
 ```
 
 3. Escolha os arquivos de origem e destino
@@ -135,7 +135,7 @@ http://localhost:5500
 # 📂 Estrutura do projeto
 
 ```
-Validador-de-Dados-V2
+index.html
 
 ├── Validador-de-Dados-V2.html
 │   └── Versão completa pronta para uso
@@ -233,4 +233,3 @@ Projeto criado para automatizar processos de validação de dados e aumentar a c
 
 ---
 
-⭐ Se este projeto ajudou você, deixe uma estrela no repositório!
