@@ -1,34 +1,64 @@
 {
   "KNA1": {
     "label": "KNA1 - Dados gerais do cliente",
-    "primaryKey": ["KUNNR"]
+    "defaultKeyFields": [],
+    "suggestedKeyFields": []
   },
   "KNB1": {
     "label": "KNB1 - Dados do cliente por empresa",
-    "primaryKey": ["KUNNR", "BUKRS"]
+    "defaultKeyFields": [],
+    "suggestedKeyFields": [
+      "BUKRS"
+    ]
   },
   "KNVV": {
     "label": "KNVV - Dados de vendas do cliente",
-    "primaryKey": ["KUNNR", "VKORG", "VTWEG", "SPART"]
+    "defaultKeyFields": [],
+    "suggestedKeyFields": [
+      "VKORG",
+      "VTWEG",
+      "SPART"
+    ]
   },
   "KNB5": {
     "label": "KNB5 - Correspondência do cliente",
-    "primaryKey": ["KUNNR", "BUKRS"]
+    "defaultKeyFields": [],
+    "suggestedKeyFields": [
+      "BUKRS"
+    ]
   },
   "KNVI": {
     "label": "KNVI - Indicador de imposto por cliente",
-    "primaryKey": ["KUNNR", "VKORG", "ALAND", "TATYP"]
+    "defaultKeyFields": [],
+    "suggestedKeyFields": [
+      "VKORG",
+      "ALAND",
+      "TATYP"
+    ]
   },
   "KNVP": {
     "label": "KNVP - Parceiros do cliente",
-    "primaryKey": ["KUNNR", "VKORG", "VTWEG", "SPART", "PARVW"]
+    "defaultKeyFields": [],
+    "suggestedKeyFields": [
+      "VKORG",
+      "VTWEG",
+      "SPART",
+      "PARVW"
+    ]
   },
   "ARDC": {
     "label": "ARDC - Controle de crédito do cliente",
-    "primaryKey": ["KUNNR", "KKBER"]
+    "defaultKeyFields": [],
+    "suggestedKeyFields": [
+      "KKBER"
+    ]
   },
   "ARD6": {
     "label": "ARD6 - Segmentos de crédito do cliente",
-    "primaryKey": ["KUNNR", "KKBER", "CTLPC"]
+    "defaultKeyFields": [],
+    "suggestedKeyFields": [
+      "KKBER",
+      "CTLPC"
+    ]
   }
 }

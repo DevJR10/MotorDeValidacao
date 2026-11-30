@@ -8,13 +8,15 @@
  * @param {HTMLElement} container elemento onde o componente será montado
  * @returns {{ getValues: () => string[], setValues: (values:string[]) => void }}
  */
-export function createTagInput(container) {
+export function createTagInput(container, { placeholder = 'Digite o nome do campo e pressione Enter (ex: NAME1, STREET, CITY)', onChange = () => {} } = {}) {
   let values = [];
+  const listId = `tl-${Math.random().toString(36).slice(2, 8)}`;
 
   container.innerHTML = `
     <div class="tag-input">
       <div class="tag-input__chips" data-role="chips"></div>
-      <input type="text" data-role="input" placeholder="Digite o nome do campo e pressione Enter (ex: NAME1, STREET, CITY)" />
+      <input type="text" data-role="input" list="${listId}" autocomplete="off" placeholder="${placeholder}" />
+      <datalist id="${listId}"></datalist>
     </div>
   `;
 
@@ -22,6 +24,7 @@ export function createTagInput(container) {
   const inputEl = container.querySelector('[data-role="input"]');
 
   function render() {
+    onChange(values);
     chipsEl.innerHTML = values
       .map(
         (v, i) => `<span class="tag-chip">${escapeHtml(v)}<button type="button" data-index="${i}" aria-label="Remover ${escapeHtml(v)}">×</button></span>`
@@ -64,6 +67,7 @@ export function createTagInput(container) {
 
   return {
     getValues: () => [...values],
+    setSuggestions: (cols) => { container.querySelector('datalist').innerHTML = (cols || []).map((c) => `<option value="${escapeHtml(c)}"></option>`).join(''); },
     setValues: (v) => {
       values = [...v];
       render();

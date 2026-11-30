@@ -1,4 +1,4 @@
-import { runValidation } from '../js/core/validationEngine.js';
+import { runLegacy as runValidation } from './helpers.mjs';
 
 const N = 200000;
 const originRecords = [];
@@ -11,14 +11,13 @@ for (let i = 0; i < N; i++) {
   destRecords.push({ id, fields: { KUNNR: id, NAME: `Cliente ${i}`, CITY: city } });
 }
 
-globalThis.fetch = async () => ({ ok: true, json: async () => ({ table: 'GENERIC', fieldMappings: {} }) });
 
 const t0 = performance.now();
 const result = await runValidation({
   originRecords,
   destRecords,
   entityName: 'GENERIC',
-  comparisonType: { useRules: false },
+  rules: null,
   entityConfig: null,
 });
 const t1 = performance.now();

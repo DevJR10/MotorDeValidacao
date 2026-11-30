@@ -1,5 +1,5 @@
 import assert from 'node:assert';
-import { runValidation } from '../js/core/validationEngine.js';
+import { runLegacy as runValidation } from './helpers.mjs';
 
 // Cenário com os 2 tipos de divergência real que o filtro do relatório
 // precisa distinguir hoje (DexPara NÃO é mais um deles — DexPara resolvido é
@@ -11,13 +11,12 @@ const originRecords = [{ id: '1', fields: { KUNNR: '1', NAME1: 'JOAO SILVA', CIT
 const destRecords = [{ id: '1', fields: { KUNNR: '1', NAME1: 'JOAO S.', CITY: '', CEP: '01000000' } }];
 
 const rules = { table: 'GENERIC', fieldMappings: { CEP: { map: { '01000-000': '01000000' } } } };
-globalThis.fetch = async () => ({ ok: true, json: async () => rules });
 
 const result = await runValidation({
   originRecords,
   destRecords,
   entityName: 'GENERIC',
-  comparisonType: { useRules: true },
+  rules,
   entityConfig: null,
   fieldFilter: null,
 });

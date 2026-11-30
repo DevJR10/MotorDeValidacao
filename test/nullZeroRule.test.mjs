@@ -1,7 +1,7 @@
 import assert from 'node:assert';
-import { runValidation, compareField } from '../js/core/validationEngine.js';
+import { compareField } from '../js/core/validationEngine.js';
+import { runLegacy as runValidation } from './helpers.mjs';
 
-globalThis.fetch = async () => ({ ok: true, json: async () => ({}) });
 
 // --- Teste unitário direto de compareField: 0 <-> null/vazio em ambas as direções ---
 assert.strictEqual(compareField(0, null, null), 'ok', 'origem 0, destino null -> OK');
@@ -28,7 +28,7 @@ const result = await runValidation({
   originRecords,
   destRecords,
   entityName: 'GENERIC',
-  comparisonType: { useRules: false },
+  rules: null,
   entityConfig: null,
 });
 

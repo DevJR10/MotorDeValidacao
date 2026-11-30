@@ -1,7 +1,6 @@
 import assert from 'node:assert';
-import { runValidation } from '../js/core/validationEngine.js';
+import { runLegacy as runValidation } from './helpers.mjs';
 
-globalThis.fetch = async () => ({ ok: true, json: async () => ({}) });
 
 // Cenário: KNVV-like, com os 3 tipos de "sem correspondência":
 // - 100001: só existe na origem (ECC)
@@ -22,7 +21,7 @@ const result = await runValidation({
   originRecords,
   destRecords,
   entityName: 'KNVV',
-  comparisonType: { useRules: false },
+  rules: null,
   entityConfig: { primaryKey: ['KUNNR', 'VKORG', 'VTWEG', 'SPART'] },
 });
 

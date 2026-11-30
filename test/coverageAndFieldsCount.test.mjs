@@ -1,7 +1,6 @@
 import assert from 'node:assert';
-import { runValidation } from '../js/core/validationEngine.js';
+import { runLegacy as runValidation } from './helpers.mjs';
 
-globalThis.fetch = async () => ({ ok: true, json: async () => ({}) });
 
 // ---------------------------------------------------------------------------
 // Cenário 1 — reprodução exata do relatado: origem com 100, destino com 200.
@@ -19,7 +18,7 @@ globalThis.fetch = async () => ({ ok: true, json: async () => ({}) });
     originRecords,
     destRecords,
     entityName: 'GENERIC',
-    comparisonType: { useRules: false },
+    rules: null,
     entityConfig: null,
   });
 
@@ -54,7 +53,7 @@ globalThis.fetch = async () => ({ ok: true, json: async () => ({}) });
     originRecords,
     destRecords,
     entityName: 'GENERIC',
-    comparisonType: { useRules: false },
+    rules: null,
     entityConfig: null,
   });
 
@@ -79,7 +78,7 @@ globalThis.fetch = async () => ({ ok: true, json: async () => ({}) });
     originRecords,
     destRecords,
     entityName: 'GENERIC',
-    comparisonType: { useRules: false },
+    rules: null,
     entityConfig: null,
   });
 

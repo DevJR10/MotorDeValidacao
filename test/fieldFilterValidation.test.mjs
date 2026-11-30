@@ -1,7 +1,7 @@
 import assert from 'node:assert';
-import { runValidation } from '../js/core/validationEngine.js';
+import { runLegacy as runValidation } from './helpers.mjs';
+import { describeError, serializeError } from '../js/utils/errors.js';
 
-globalThis.fetch = async () => ({ ok: true, json: async () => ({}) });
 
 const originRecords = [{ id: '1', fields: { KUNNR: '1', NAME1: 'ACME', CITY: 'SAO PAULO' } }];
 const destRecords = [{ id: '1', fields: { KUNNR: '1', NAME1: 'ACME LTDA', CITY: 'RIO DE JANEIRO' } }];
@@ -15,15 +15,18 @@ try {
     originRecords,
     destRecords,
     entityName: 'GENERIC',
-    comparisonType: { useRules: false },
+    rules: null,
     entityConfig: null,
     fieldFilter: ['NAMEEE1'],
   });
 } catch (err) {
   threw = true;
-  assert.match(err.message, /NAMEEE1/, 'a mensagem de erro deve citar o campo digitado errado');
-  assert.match(err.message, /NAME1/, 'a mensagem de erro deve sugerir/listar as colunas reais disponíveis (NAME1)');
-  console.log('Mensagem de erro:', err.message);
+  assert.strictEqual(err.code, 'FILTER_FIELD_MISSING');
+  const d = describeError(serializeError(err));
+  const text = `${d.title} ${d.message} ${d.cause}`;
+  assert.match(text, /NAMEEE1/, 'a mensagem de erro deve citar o campo digitado errado');
+  assert.match(text, /NAME1/, 'a mensagem de erro deve listar as colunas reais disponíveis (NAME1)');
+  console.log('Mensagem de erro:', d.message, d.cause);
 }
 assert.strictEqual(threw, true, 'deveria ter lançado um erro para um campo de filtro que não existe nos dados');
 console.log('✅ Filtro com campo inexistente é rejeitado com mensagem clara, em vez de gerar falso "válido".');
@@ -33,7 +36,7 @@ const result = await runValidation({
   originRecords,
   destRecords,
   entityName: 'GENERIC',
-  comparisonType: { useRules: false },
+  rules: null,
   entityConfig: null,
   fieldFilter: ['name1'],
 });

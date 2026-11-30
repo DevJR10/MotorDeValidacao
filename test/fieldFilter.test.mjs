@@ -1,17 +1,16 @@
 import assert from 'node:assert';
-import { runValidation } from '../js/core/validationEngine.js';
+import { runLegacy as runValidation } from './helpers.mjs';
 
 // Cliente com 3 campos, mas o usuário só quer analisar 1.
 const originRecords = [{ id: '1', fields: { KUNNR: '1', NAME1: 'ACME', CITY: 'SAO PAULO', STREET: 'RUA A' } }];
 const destRecords = [{ id: '1', fields: { KUNNR: '1', NAME1: 'ACME LTDA', CITY: 'RIO DE JANEIRO', STREET: 'RUA A' } }];
 
-globalThis.fetch = async () => ({ ok: true, json: async () => ({ table: 'GENERIC', fieldMappings: {} }) });
 
 const result = await runValidation({
   originRecords,
   destRecords,
   entityName: 'GENERIC',
-  comparisonType: { useRules: false },
+  rules: null,
   entityConfig: null,
   fieldFilter: ['street'], // minúsculo deve ser normalizado
 });

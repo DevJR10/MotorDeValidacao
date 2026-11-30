@@ -1,16 +1,13 @@
 import assert from 'node:assert';
-import { runValidation } from '../js/core/validationEngine.js';
-
-globalThis.fetch = async () => ({ ok: true, json: async () => ({}) });
+import { runLegacy as runValidation } from './helpers.mjs';
 
 async function run({ originRecords, destRecords, rules, entityConfig }) {
   return runValidation({
     originRecords,
     destRecords,
     entityName: 'KNVV',
-    comparisonType: { useRules: true },
+    rules,
     entityConfig,
-    rulesBasePath: 'unused', // não usado: passamos as regras via stub de fetch abaixo
   });
 }
 
@@ -18,17 +15,12 @@ async function run({ originRecords, destRecords, rules, entityConfig }) {
 const RULES = { table: 'KNVV', fieldMappings: { VTWEG: { map: { '11': ['30', '50'] } } } };
 const ENTITY_CONFIG = { primaryKey: ['KUNNR', 'VKORG', 'VTWEG', 'SPART'] };
 
-function stubRules(rules) {
-  globalThis.fetch = async () => ({ ok: true, json: async () => rules });
-}
-
 // ---------------------------------------------------------------------------
 // Cenário 1 — exatamente o relatado: origem tem 1 linha (VTWEG 11), destino
 // tem 3 linhas (30, 50 válidas; 40 não é alvo nenhum do De/Para).
 // Esperado: 30 e 50 validam via DexPara; 40 aparece como ERRO só nessa linha.
 // ---------------------------------------------------------------------------
 {
-  stubRules(RULES);
   const originRecords = [{ id: '1', fields: { KUNNR: '1', VKORG: '100', VTWEG: '11', SPART: '01' } }];
   const destRecords = [
     { id: '1', fields: { KUNNR: '1', VKORG: '100', VTWEG: '30', SPART: '01' } },
@@ -55,7 +47,6 @@ function stubRules(rules) {
 // Cenário 2 — todas as linhas do destino são válidas (nenhum erro).
 // ---------------------------------------------------------------------------
 {
-  stubRules(RULES);
   const originRecords = [{ id: '2', fields: { KUNNR: '2', VKORG: '100', VTWEG: '11', SPART: '01' } }];
   const destRecords = [
     { id: '2', fields: { KUNNR: '2', VKORG: '100', VTWEG: '30', SPART: '01' } },
@@ -73,7 +64,6 @@ function stubRules(rules) {
 // Cenário 3 — todas as linhas do destino estão erradas (nenhuma é 30 nem 50).
 // ---------------------------------------------------------------------------
 {
-  stubRules(RULES);
   const originRecords = [{ id: '3', fields: { KUNNR: '3', VKORG: '100', VTWEG: '11', SPART: '01' } }];
   const destRecords = [
     { id: '3', fields: { KUNNR: '3', VKORG: '100', VTWEG: '40', SPART: '01' } },
@@ -95,7 +85,6 @@ function stubRules(rules) {
 // pares para clientes que não têm NENHUM registro do outro lado.
 // ---------------------------------------------------------------------------
 {
-  stubRules(RULES);
   const originRecords = [{ id: '4', fields: { KUNNR: '4', VKORG: '100', VTWEG: '11', SPART: '01' } }];
   const destRecords = [];
   const result = await run({ originRecords, destRecords, rules: RULES, entityConfig: ENTITY_CONFIG });
@@ -114,7 +103,6 @@ function stubRules(rules) {
 // campos estáveis, não só um deles.
 // ---------------------------------------------------------------------------
 {
-  stubRules(RULES);
   const originRecords = [{ id: '5', fields: { KUNNR: '5', VKORG: '100', VTWEG: '11', SPART: '01' } }];
   const destRecords = [
     { id: '5', fields: { KUNNR: '5', VKORG: '200', VTWEG: '40', SPART: '01' } }, // VKORG diferente (200 != 100) -> não deve casar
@@ -132,7 +120,6 @@ function stubRules(rules) {
 // diferente, pra garantir que não há vazamento de pareamento entre clientes.
 // ---------------------------------------------------------------------------
 {
-  stubRules(RULES);
   const originRecords = [
     { id: '6', fields: { KUNNR: '6', VKORG: '100', VTWEG: '11', SPART: '01' } },
     { id: '7', fields: { KUNNR: '7', VKORG: '100', VTWEG: '11', SPART: '01' } },

@@ -7,6 +7,12 @@
 
 const INVISIBLE_CHARS_REGEX = /[\u200B-\u200D\uFEFF\u00A0]/g;
 
+// Texto que JÁ está "limpo": sem invisíveis, sem espaço duplicado/nas pontas e
+// sem qualquer espaço que não seja o ' ' simples. Nesse caso (a imensa
+// maioria dos valores) basta o toUpperCase — pula 3 regex por valor, o que
+// importa muito com milhões de células.
+const NEEDS_CLEANING = /[^\S ]|[\u200B-\u200D\uFEFF]|  |^ | $/;
+
 /**
  * Normaliza um valor individual para comparação.
  * @param {*} value
@@ -17,6 +23,10 @@ export function normalizeValue(value, options = {}) {
   const { uppercase = true, stripLeadingZeros = false } = options;
 
   if (value === null || value === undefined) return '';
+
+  if (typeof value === 'string' && !stripLeadingZeros && !NEEDS_CLEANING.test(value)) {
+    return uppercase ? value.toUpperCase() : value;
+  }
 
   let v = value instanceof Date ? formatDate(value) : value;
   v = String(v);

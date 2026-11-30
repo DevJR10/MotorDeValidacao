@@ -1,13 +1,19 @@
 {
   "name": "validador-dados-v2",
-  "version": "2.2.0",
+  "version": "3.3.0",
   "private": true,
   "description": "Motor de validação de dados genérico (Excel, CSV, API) — evoluído do Validador de Dados SAP.",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node server.js --dev"
+    "start": "node server.cjs",
+    "dev": "node server.cjs --dev",
+    "test": "node test/run-all.mjs",
+    "build": "node scripts/build.mjs"
   },
   "engines": {
     "node": ">=18"
+  },
+  "type": "module",
+  "devDependencies": {
+    "esbuild": "^0.24.0"
   }
 }

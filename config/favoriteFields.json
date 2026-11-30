@@ -1,0 +1,133 @@
+{
+  "KNA1": [
+    "LAND1",
+    "KTOKD",
+    "NAME1",
+    "NAME2",
+    "NAME3",
+    "NAME4",
+    "ORT01",
+    "ORT02",
+    "PSTLZ",
+    "REGIO",
+    "STRAS",
+    "ANRED",
+    "SPRAS",
+    "SORTL",
+    "MCOD1",
+    "MCOD2",
+    "MCOD3",
+    "STKZN",
+    "VBUND",
+    "KUKLA",
+    "ICMSTAXPAY",
+    "INDTYP",
+    "CFOPC",
+    "XSUBT",
+    "BRSCH",
+    "STCD1",
+    "STCD2",
+    "STCD3",
+    "STCD4",
+    "TXJCD",
+    "DUEFL",
+    "TELF1",
+    "LZONE"
+  ],
+  "KNB1": [
+    "KUNNR",
+    "BUKRS",
+    "AKONT",
+    "ZTERM",
+    "ZWELS",
+    "HBKID",
+    "FDGRV",
+    "XZVER",
+    "TOGRU"
+  ],
+  "KNVV": [
+    "KUNNR",
+    "VKORG",
+    "VTWEG",
+    "SPART",
+    "KALKS",
+    "AWAHR",
+    "INCO1",
+    "INCO2",
+    "WAERS",
+    "AUFSD",
+    "LIFSD"
+  ],
+  "KNB5": [
+    "KUNNR",
+    "BUKRS",
+    "MAHNA",
+    "MAHNS",
+    "MANSP"
+  ],
+  "KNVI": [
+    "KUNNR",
+    "VKORG",
+    "ALAND",
+    "TATYP",
+    "TAXKD"
+  ],
+  "KNVP": [
+    "KUNNR",
+    "VKORG",
+    "VTWEG",
+    "SPART",
+    "PARVW",
+    "KUNN2"
+  ],
+  "ARDC": [
+    "KUNNR",
+    "NATION",
+    "CITY1",
+    "CITY2",
+    "STREET",
+    "HOME_CITY",
+    "POST_CODE1",
+    "HOUSE_NUM1",
+    "COUNTRY",
+    "REGION",
+    "TRANSPZONE",
+    "BUILDING",
+    "FLOOR",
+    "STR_SUPPL1",
+    "ROOMNUMBER",
+    "TAXJURCODE",
+    "TEL_NUMBER"
+  ],
+  "ARD6": [
+    "SMTP_ADDR"
+  ],
+  "LFA1": [
+    "LIFNR",
+    "NAME1",
+    "STRAS",
+    "ORT01",
+    "PSTLZ",
+    "LAND1",
+    "STCD1",
+    "STCD2",
+    "KTOKK"
+  ],
+  "LFB1": [
+    "LIFNR",
+    "BUKRS",
+    "AKONT",
+    "ZTERM",
+    "ZWELS",
+    "SPERR",
+    "LOEVM"
+  ],
+  "LFM1": [
+    "LIFNR",
+    "EKORG",
+    "WAERS",
+    "ZTERM",
+    "INCO1",
+    "INCO2"
+  ]
+}

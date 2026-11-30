@@ -1,5 +1,5 @@
 import assert from 'node:assert';
-import { runValidation } from '../js/core/validationEngine.js';
+import { runLegacy as runValidation } from './helpers.mjs';
 
 // Simula exatamente o bug relatado no toDo.txt do V1:
 // mesmo cliente (KUNNR 10001) com múltiplos registros KNVV (setores/organizações
@@ -24,14 +24,11 @@ const rules = {
   },
 };
 
-// stub de fetch usado pelo ruleEngine (loadRules faz fetch(`${base}/${entity}.json`))
-globalThis.fetch = async () => ({ ok: true, json: async () => rules });
-
 const result = await runValidation({
   originRecords,
   destRecords,
   entityName: 'KNVV',
-  comparisonType: { useRules: true },
+  rules,
   entityConfig: { primaryKey: ['KUNNR', 'VKORG', 'VTWEG', 'SPART'] },
 });
 

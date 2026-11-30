@@ -87,6 +87,14 @@ Possui suporte para regras personalizadas:
 
 ---
 
+# 🆕 Versão 3 — alto volume
+
+- **ID e chave só na tela** (por lado). **Campos a analisar** filtram já na leitura: só essas colunas ocupam memória.
+- Testado: 500 mil × 20 campos em ~6 s (CSV), 200 mil em XLSX ~4 s; veja `CHANGELOG.md`.
+- Arquivo único: `npm install && npm run build` → `dist/Validador-de-Dados-V2.html` (duplo clique, offline).
+- Histórico: `js/ui/history.js` (`STORAGE_MODE = 'session'` ou `'local'`).
+- Fluxo Git sugerido: branch `feature/...` → atualizar `CHANGELOG.md` → `npm test && npm run build` → PR → tag `vX.Y.Z`.
+
 # 🖥️ Como utilizar
 
 ## Opção 1 — Executar diretamente (recomendado)

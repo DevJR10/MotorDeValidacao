@@ -1,5 +1,5 @@
 import assert from 'node:assert';
-import { runValidation } from '../js/core/validationEngine.js';
+import { runLegacy as runValidation } from './helpers.mjs';
 
 // Cenário exato relatado: origem tem 2 áreas de vendas para o cliente
 // (11/00 e 11/01), destino tem 4 (50/00, 50/01, 90/00, 90/01) — porque a
@@ -30,7 +30,7 @@ const result = await runValidation({
   originRecords,
   destRecords,
   entityName: 'KNVV',
-  comparisonType: { useRules: true },
+  rules,
   entityConfig: { primaryKey: ['KUNNR', 'VKORG', 'VTWEG', 'SPART'] },
 });
 

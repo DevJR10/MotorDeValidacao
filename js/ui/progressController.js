@@ -7,14 +7,13 @@
 
 const STAGE_LABELS = {
   import: 'Lendo arquivos/origens...',
-  rules: 'Carregando regras De/Para...',
   indexing: 'Indexando registros (Map)...',
   comparing: 'Comparando registros...',
   summarizing: 'Gerando resultados...',
   done: 'Concluído',
 };
 
-const STAGE_ORDER = ['import', 'rules', 'indexing', 'comparing', 'summarizing'];
+const STAGE_ORDER = ['import', 'indexing', 'comparing', 'summarizing'];
 
 let startedAt = null;
 
@@ -24,14 +23,14 @@ export function resetProgress() {
   updateProgress({ stage: 'import', percent: 0 });
 }
 
-export function updateProgress({ stage, percent }) {
+export function updateProgress({ stage, percent, message }) {
   const bar = document.getElementById('progressBar');
   const label = document.getElementById('progressLabel');
   const eta = document.getElementById('progressEta');
 
   bar.style.width = `${percent}%`;
   bar.setAttribute('aria-valuenow', String(percent));
-  label.textContent = `${STAGE_LABELS[stage] || stage} (${percent}%)`;
+  label.textContent = `${message || STAGE_LABELS[stage] || stage} (${percent}%)`;
   updatePipeline(stage);
 
   if (percent > 0 && percent < 100 && startedAt) {

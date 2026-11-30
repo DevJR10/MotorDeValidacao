@@ -7,9 +7,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="./css/styles.css" />
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 </head>
 <body>
 
@@ -19,12 +16,18 @@
       <span class="topbar__title">Validador de Dados <span class="topbar__version">V2</span></span>
     </div>
     <p class="topbar__subtitle">Motor de validação genérico — Excel, CSV ou API, qualquer entidade</p>
+    <button type="button" id="openHistoryBtn" class="btn btn--ghost btn--small topbar__history">🕘 Histórico <span id="historyCount" class="badge">0</span></button>
   </header>
 
   <main class="app">
 
+    <!-- Painel de erro: causa real, em português, com o que fazer -->
+    <div id="errorPanel" class="error-panel" role="alert" hidden></div>
+    <datalist id="columnsList"></datalist>
+
     <!-- ============ VIEW 1: UPLOAD / CONFIGURAÇÃO ============ -->
     <section id="view-upload" class="view is-active">
+      <div id="restoreNotice" class="restore-notice" role="status" hidden></div>
       <div class="panel">
         <h2>1. Tipo de comparação</h2>
         <label>O que você está comparando?
@@ -39,28 +42,64 @@
           <select id="entityName"></select>
         </label>
         <div id="customKeyRow" class="row" style="display:none;">
-          <label>Campos da chave composta (separados por vírgula)
-            <input type="text" id="customKeyFields" placeholder="ex: ID, CAMPO_A, CAMPO_B" />
+          <label>Nome da entidade (usado para achar as regras De/Para e nos relatórios)
+            <input type="text" id="customEntityName" placeholder="ex: LFA1" />
           </label>
         </div>
       </div>
 
-      <div class="panel">
-        <h2>3. Campos a analisar <span class="hint hint--inline">(opcional — deixe vazio para analisar todos os campos)</span></h2>
-        <div id="fieldFilterContainer"></div>
-        <div class="field-filter-actions">
-          <button type="button" id="clearFieldFilterBtn" class="btn btn--ghost btn--small">Limpar filtros</button>
-        </div>
-      </div>
-
-      <h2 class="section-label">4. Origem dos dados</h2>
+      <h2 class="section-label">3. Origem dos dados e coluna de ID</h2>
+      <p class="hint section-hint">Informe aqui o nome da coluna de ID de cada arquivo (pode ser diferente em cada lado). Nada disso é fixo no código.</p>
       <div class="panel panel--split">
         <div id="originSource" class="source-card"></div>
         <div id="destSource" class="source-card"></div>
       </div>
 
+      <div class="panel">
+        <h2>4. Chave composta <span class="hint hint--inline">(opcional — colunas ALÉM do ID que identificam a linha, ex.: KNVV = VKORG, VTWEG, SPART)</span></h2>
+        <div id="keyFieldsContainer"></div>
+        <div id="keySuggestionRow" class="favorite-fields"></div>
+        <p id="keyFieldsCheck" class="check-line"></p>
+        <p class="hint">Deixe vazio quando cada ID tem uma única linha. O sistema lembra o que você usou para cada tabela.</p>
+      </div>
+
+      <div class="panel panel--highlight">
+        <h2>5. Campos a analisar <span class="hint hint--inline">(recomendado em arquivos grandes — só estas colunas são lidas e comparadas, o resto do arquivo é ignorado)</span></h2>
+        <div id="fieldFilterContainer"></div>
+        <div id="favoriteFieldsContainer" class="favorite-fields"></div>
+        <p id="fieldFilterCheck" class="check-line"></p>
+        <div class="field-filter-actions">
+          <button type="button" id="clearFieldFilterBtn" class="btn btn--ghost btn--small">Limpar filtros</button>
+        </div>
+      </div>
+
+      <div class="panel" id="rulesEditorPanel" style="display:none;">
+        <h2>6. Regras De/Para (DexPara) <span class="hint hint--inline">salvas no seu navegador — não precisa editar arquivo</span></h2>
+        <div class="rules-editor__toprow">
+          <button type="button" id="reloadRulesBtn" class="btn btn--ghost btn--small">🔄 Recarregar regras desta entidade</button>
+        </div>
+        <div id="rulesEditorContainer"></div>
+
+        <h3 class="rules-editor__subtitle">Regras de valor fixo <span class="hint hint--inline">(o destino sempre precisa ser um valor constante, ex.: categoria de imposto = 1)</span></h3>
+        <div id="fixedRulesContainer"></div>
+      </div>
+
       <div class="actions">
         <button id="startBtn" class="btn btn--primary">Iniciar validação</button>
+      </div>
+
+      <!-- Histórico (fica no navegador enquanto a aba estiver aberta; sobrevive a recarregar a página) -->
+      <div class="panel" id="historyPanel" hidden>
+        <div class="divergence-toolbar">
+          <h3>Histórico de validações</h3>
+          <div class="divergence-toolbar__controls">
+            <button type="button" id="historyExportBtn" class="btn btn--ghost btn--small">Exportar histórico (.json)</button>
+            <label class="btn btn--ghost btn--small file-btn">Importar histórico<input type="file" id="historyImportInput" accept=".json,application/json" hidden /></label>
+            <button type="button" id="historyClearBtn" class="btn btn--ghost btn--small">Limpar tudo</button>
+          </div>
+        </div>
+        <p class="hint">Guarda só os números e o que precisa ser corrigido — não os dados. Fica salvo enquanto a aba do navegador estiver aberta (recarregar a página não apaga). Para levar para outro dia/computador, use "Exportar histórico".</p>
+        <div id="historyList"></div>
       </div>
     </section>
 
@@ -73,10 +112,10 @@
         </div>
         <p id="progressLabel" class="progress-label">Iniciando...</p>
         <p id="progressEta" class="progress-eta"></p>
+        <button type="button" id="cancelBtn" class="btn btn--ghost btn--small">Cancelar</button>
 
         <ol class="pipeline">
           <li data-stage="import">Leitura</li>
-          <li data-stage="rules">Regras</li>
           <li data-stage="indexing">Indexação</li>
           <li data-stage="comparing">Comparação</li>
           <li data-stage="summarizing">Resultado</li>
@@ -87,66 +126,99 @@
     <!-- ============ VIEW 3: DASHBOARD ============ -->
     <section id="view-results" class="view">
       <div class="results-header">
-        <h2>Resultado — <span id="resultEntity" class="mono"></span></h2>
+        <div>
+          <h2>Resultado — <span id="resultEntity" class="mono"></span></h2>
+          <p class="results-meta"><details id="fieldsDetails" class="fields-details"><summary id="fieldsSummary"></summary><div id="fieldsList" class="fields-details__list"></div></details><span id="historyNote" class="history-note" title=""></span></p>
+        </div>
         <div class="export-actions">
-          <button id="exportDivergences" class="btn btn--ghost">Exportar divergências</button>
-          <button id="exportValid" class="btn btn--ghost">Exportar válidos</button>
-          <button id="exportUnmatched" class="btn btn--ghost">Exportar sem correspondência</button>
-          <button id="exportSummary" class="btn btn--ghost">Exportar resumo</button>
-          <button id="backToUpload" class="btn btn--ghost">Nova validação</button>
+          <div class="dropdown" id="exportDropdown">
+            <button type="button" id="exportMenuBtn" class="btn btn--ghost" aria-haspopup="true" aria-expanded="false">Exportações ▾</button>
+            <div class="dropdown__menu" id="exportMenu" role="menu" hidden>
+              <button type="button" id="exportExecutive" class="dropdown__item dropdown__item--featured" role="menuitem"><strong>Planilha executiva consolidada</strong><small>8 abas: dashboard, campos, regras, divergências, válidos, sem correspondência, validações manuais e configuração</small></button>
+              <button type="button" id="exportDivergences" class="dropdown__item" role="menuitem">Exportar divergências</button>
+              <button type="button" id="exportValid" class="dropdown__item" role="menuitem">Exportar válidos</button>
+              <button type="button" id="exportUnmatched" class="dropdown__item" role="menuitem">Exportar sem correspondência</button>
+            </div>
+          </div>
+          <button id="backToUpload" class="btn btn--primary">Nova validação</button>
         </div>
       </div>
+      <div id="exportProgress" class="export-progress" hidden><div class="export-progress__bar"><span id="exportProgressBar"></span></div><span id="exportProgressLabel"></span></div>
 
-      <div id="heroBanner" class="hero-banner"></div>
-      <p id="fieldFilterBanner" class="field-filter-banner"></p>
+      <div id="warningsBanner" class="warnings-banner" hidden></div>
 
-      <div class="cards-section">
-        <h3 class="cards-section__title">Cobertura</h3>
-        <div id="coverageCards" class="cards-grid"></div>
-      </div>
+      <div id="heroKpi" class="hero-kpi"></div>
+      <div id="qualityCards" class="cards-grid cards-grid--qual"></div>
+      <p id="coverageLine" class="coverage-line"></p>
 
-      <div class="cards-section">
-        <h3 class="cards-section__title">Qualidade — registros e clientes</h3>
-        <div id="qualityCards" class="cards-grid"></div>
-      </div>
-
-      <div class="chart-single">
-        <h3>Clientes válidos x com divergência</h3>
-        <div class="chart-wrapper chart-wrapper--single"><canvas id="clientsChart"></canvas></div>
-      </div>
-
-      <div class="chart-wide">
-        <h3>Campos com erro — por quantidade de clientes afetados</h3>
-        <div class="chart-wrapper chart-wrapper--wide"><canvas id="criticalFieldsChart"></canvas></div>
-      </div>
-
-      <div class="cards-section">
-        <h3 class="cards-section__title">Performance</h3>
-        <div id="performanceCards" class="cards-grid"></div>
+      <div class="panel">
+        <h3 class="panel__title">Campos com mais divergências <span class="hint hint--inline">— clique em um campo para filtrar a tabela abaixo</span></h3>
+        <div id="fieldRanking" class="ranking"></div>
       </div>
 
       <div class="panel">
+        <h3 class="panel__title">Efetividade das regras</h3>
+        <div id="ruleCards" class="cards-grid cards-grid--rules"></div>
+        <p class="hint">Clientes (IDs únicos) com pelo menos uma aplicação bem-sucedida da regra. Não significa que o cliente esteja integralmente aprovado.</p>
+      </div>
+
+      <div class="panel" id="divergencesPanel">
         <div class="divergence-toolbar">
           <h3>Divergências</h3>
           <div class="divergence-toolbar__controls">
+            <select id="divergenceFieldFilter"><option value="all">Todos os campos</option></select>
             <select id="divergenceTypeFilter">
-              <option value="all">Todos</option>
+              <option value="all">Todos os tipos</option>
               <option value="empty">Apenas campos vazios</option>
-              <option value="valueDiff">Apenas diferenças de valor (origem × destino)</option>
+              <option value="valueDiff">Apenas diferenças de valor</option>
+            </select>
+            <select id="divergenceStateFilter">
+              <option value="all">Pendentes e validadas</option>
+              <option value="pending">Só pendentes</option>
+              <option value="resolved">Só validadas manualmente</option>
             </select>
             <input type="search" id="divergenceSearch" placeholder="Buscar por ID, campo ou valor..." />
           </div>
         </div>
+        <div id="divStats" class="div-stats"></div>
+        <div class="bulk-actions">
+          <div class="bulk-actions__title">Ações em massa <span class="hint hint--inline">— valem para todas as divergências do escopo, não só as da página atual</span></div>
+          <div class="bulk-actions__buttons">
+            <button type="button" id="validateFilteredBtn" class="btn btn--ok"></button>
+            <button type="button" id="validateAllBtn" class="btn btn--warn"></button>
+            <button type="button" id="undoAllValidationsBtn" class="btn btn--ghost btn--small" style="display:none;"></button>
+          </div>
+          <p id="manualValidationNote" class="hint" style="display:none;"></p>
+        </div>
         <div class="table-wrapper">
           <table class="data-table">
-            <thead>
-              <tr><th>ID</th><th>Campo</th><th>Valor origem</th><th>Valor destino</th><th>Status</th></tr>
-            </thead>
+            <thead><tr><th>ID</th><th>Campo</th><th>Valor origem</th><th>Valor destino</th><th>Status</th><th>Ação</th></tr></thead>
             <tbody id="divergenceTableBody"></tbody>
           </table>
         </div>
         <div id="divergencePagination" class="pagination"></div>
       </div>
+
+      <details class="panel panel--collapsible" id="validatedPanel" open>
+        <summary><h3>Campos validados <span class="hint hint--inline">(igual, De/Para, valor fixo ou manual)</span></h3></summary>
+        <div class="divergence-toolbar__controls" style="margin:12px 0;">
+          <select id="validatedSourceFilter">
+            <option value="all">Todos</option>
+            <option value="literal">Apenas iguais</option>
+            <option value="dexpara">Apenas DexPara</option>
+            <option value="valorFixo">Apenas valor fixo</option>
+            <option value="manual">Apenas validados manualmente</option>
+          </select>
+          <input type="search" id="validatedSearch" placeholder="Buscar por ID, campo ou valor..." />
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead><tr><th>ID</th><th>Campo</th><th>Valor origem</th><th>Valor destino</th><th>Validação</th></tr></thead>
+            <tbody id="validatedTableBody"></tbody>
+          </table>
+        </div>
+        <div id="validatedPagination" class="pagination"></div>
+      </details>
     </section>
 
   </main>
