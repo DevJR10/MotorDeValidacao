@@ -21,7 +21,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/) · versionamento 
 ## [3.1.0] — Dashboard executivo e planilha consolidada
 
 ### Alterado
-- **Dashboard** reorganizado: taxa de sucesso por cliente como KPI principal, barra de distribuição válidos × divergentes, cobertura (origem, destino, comparados, só na origem, só no destino, IDs únicos × linhas), qualidade, ranking de campos **clicável** (aplica o filtro na tabela) e **Efetividade das regras** (clientes únicos via DexPara e via regras fixas).
+- **Dashboard** reorganizado: taxa de sucesso por cliente como KPI principal, barra de distribuição válidos × divergentes, cobertura (origem, destino, comparados, só na origem, só no destino, IDs únicos × linhas), qualidade, ranking de campos **clicável** (aplica o filtro na tabela) e **Efetividade das regras** (clientes unicos via DexPara e via regras fixas).
 - Removidos: banner de veredito, tempo de processamento, % resolvido via DexPara, gráfico de pizza (Chart.js deixou de ser necessário), botões Exportar DexPara / Campos validados (CSV) / Exportar resumo.
 - Exportações agrupadas no menu **Exportações**; **Nova validação** em destaque separado.
 - Divergências: indicadores (pendentes, validadas, nos filtros, clientes únicos) e ações em massa distintas — *validar filtradas* (turquesa) e *validar todas* (âmbar, com confirmação e contagem de divergências e clientes).
