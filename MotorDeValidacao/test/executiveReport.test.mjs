@@ -44,11 +44,11 @@ const num = (x) => Number(String(x).replace(',', '.'));
   const o = [rec('1', { A: 'x', B: '1' }), rec('2', { A: 'y', B: '2' })];
   const store = await runValidation({ originRecords: o, destRecords: structuredClone(o), entityName: 'T', rules: null });
   const blob = await buildExecutiveReport(store);
-  const dash = await sheetRows(blob, 0);
+  const dash = await sheetRows(blob, 'Resumo');
   assert.strictEqual(num(card(dash, 'TAXA DE SUCESSO')), 100);
-  const div = await sheetRows(blob, 'Divergências');
-  assert.ok(div.slice(1).every((r) => /Nenhuma divergência/.test(String(r[0]))), 'aba de divergências só com aviso');
-  console.log('✅ Sem divergências: 100% e aba de divergências com aviso.');
+  assert.ok(dash.flat().some((x) => /Nenhum campo com divergência/.test(String(x))), 'mensagem de sucesso');
+  assert.deepStrictEqual(Object.keys(books.get(blob)), ['Resumo', 'Regras fixas', 'Como ler'], 'só 3 abas');
+  console.log('✅ Sem divergências: 100%, mensagem de sucesso e 3 abas.');
 }
 
 // ───────── Cenário 2: mistura (DexPara, valor fixo, sem correspondência, IDs duplicados, validação manual)
@@ -107,28 +107,37 @@ const logTypes = [...store.manualLog.values()].map((x) => x.type).sort();
 assert.deepStrictEqual(logTypes, ['filtro', 'filtro', 'individual']);
 console.log('✅ Validação manual individual/filtro: indicadores e taxa original preservados.');
 
-// Consistência dashboard × Excel
-let blob = await buildExecutiveReport(store);
+// Resumo consolidado × dashboard (estado original, sem validações manuais)
+await store.setManualBulk(null, false);
+let blob = await buildExecutiveReport(store, () => {}, { previous: { rate: 40, at: '2026-01-01T10:00:00Z' } });
 sm = store.getSummary().summary;
-const dash = await sheetRows(blob, 'Dashboard Executivo');
-const expect = { 'CLIENTES VÁLIDOS': sm.clientsValid, 'CLIENTES COM DIVERGÊNCIA': sm.clientsWithError, 'CAMPOS COM DIVERGÊNCIA': sm.fieldsWithErrorsCount, 'CLIENTES APROVADOS VIA DEXPARA': sm.clientsWithDexPara, 'CLIENTES APROVADOS VIA REGRAS FIXAS': sm.clientsWithFixed, 'TAXA DE SUCESSO': sm.clientSuccessRate };
-for (const [label, v] of Object.entries(expect)) assert.strictEqual(num(card(dash, label)), v, `dashboard Excel: ${label}`);
+const names = Object.keys(books.get(blob) || (await sheetRows(blob, 0), books.get(blob)));
+assert.deepStrictEqual(names, ['Resumo', 'Regras fixas', 'Como ler']);
+const dash = await sheetRows(blob, 'Resumo');
+const expect = { 'TAXA DE SUCESSO': sm.clientSuccessRate, 'CLIENTES COM ERRO': sm.clientsWithError, 'CAMPOS COM ERRO': sm.fieldsWithErrorsCount, 'CAMPOS QUE PASSARAM': store.getFieldReport().filter((f) => !f.error).length };
+for (const [label, v] of Object.entries(expect)) assert.strictEqual(num(card(dash, label)), v, `resumo Excel: ${label}`);
 const flat = dash.flat().map(String).join(' | ');
-assert.ok(flat.includes(`Divergências encontradas: ${sm.divergencesOriginal.toLocaleString('pt-BR')}`), 'divergências originais no rodapé');
-assert.ok(flat.includes(`aceitas manualmente: ${sm.divergencesManual.toLocaleString('pt-BR')}`), 'aceitas manualmente no rodapé');
-assert.ok(flat.includes(`${sm.clientsOnlyOrigin.toLocaleString('pt-BR')} só na origem`), 'só na origem');
-const count = async (sheet) => (await sheetRows(blob, sheet)).slice(1).filter((r) => r[0] !== '' && !/^Nenhum/.test(String(r[0]))).length;
-assert.strictEqual(await count('Divergências'), sm.divergencesOriginal, 'divergências originais mantidas (inclusive aceitas)');
-assert.strictEqual(await count('Validações Manuais'), sm.divergencesManual);
-assert.strictEqual(await count('Clientes Válidos'), sm.clientsValid);
-assert.strictEqual(await count('Sem Correspondência'), sm.clientsUnmatched);
-const byField = await sheetRows(blob, 'Análise por Campo');
-assert.strictEqual(byField.length - 1, store.getSummary().fieldsAnalyzed.length, 'inclui todos os campos, até os sem divergência');
-const sumPend = byField.slice(1).reduce((a, r) => a + Number(r[5]), 0);
-assert.strictEqual(sumPend, sm.divergencesPending, 'soma por campo = pendentes do dashboard');
-const cfg = await sheetRows(blob, 'Configuração da Validação');
-assert.ok(cfg.some((r) => /o\.csv/.test(String(r[1]))) && cfg.some((r) => /d\.xlsx/.test(String(r[1]))), 'arquivos na configuração');
-console.log('✅ Excel × dashboard: indicadores e contagens de abas idênticos ao resumo.');
+assert.ok(!/dexpara|de\/para/i.test(flat), 'resumo não cita DexPara');
+assert.ok(/validação anterior/i.test(flat) && /\+/.test(flat), 'comparativo com a validação anterior');
+// tabela de campos com erro: clientes afetados e % do total
+const row = (name) => dash.find((r) => r[1] === name);
+for (const f of store.getFieldReport().filter((x) => x.error > 0)) {
+  const r = row(f.field);
+  assert.ok(r, `campo ${f.field} na tabela`);
+  assert.strictEqual(Number(r[3]), f.affectedRecords, `clientes afetados ${f.field}`);
+  assert.strictEqual(Number(r[4]), Math.round((f.affectedRecords / sm.clientsCompared) * 1000) / 10, `% ${f.field}`);
+}
+// exemplo por campo: KTOKD é valor fixo (ZCON); NAME é valor igual
+const ex = dash.filter((r) => ['KTOKD', 'NAME'].includes(r[1]) && /Valor/.test(String(r[2])));
+const ktokd = ex.find((r) => r[1] === 'KTOKD'); const name = ex.find((r) => r[1] === 'NAME');
+assert.ok(ktokd && /fixo/i.test(ktokd[2]) && /ZCON/.test(String(ktokd[4])), 'KTOKD: valor fixo ZCON');
+assert.ok(name && /igual/i.test(name[2]), 'NAME: valor igual');
+// regras fixas: só a regra fixa (sem DexPara)
+const fx = await sheetRows(blob, 'Regras fixas');
+const fixRow = fx.find((r) => r[1] === 'KTOKD');
+assert.ok(fixRow && /ZCON/.test(String(fixRow[2])) && Number(fixRow[4]) === 2, 'regra fixa KTOKD: 2 clientes com erro (3 e 5)');
+assert.ok(!fx.flat().some((x) => /CEP|DexPara/.test(String(x))), 'aba de regras fixas não lista DexPara');
+console.log('✅ Resumo consolidado: indicadores, % por campo, exemplos (fixo × igual) e regras fixas batem com o dashboard.');
 
 // Global + desfazer
 await store.setManualBulk(null, true);

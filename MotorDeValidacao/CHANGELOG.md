@@ -2,6 +2,12 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/) · versionamento [SemVer](https://semver.org/lang/pt-BR/).
 
+## 3.4.0
+- A planilha executiva (8 abas) foi substituída pelo **Resumo Consolidado (TABELA)**: 3 abas (Resumo, Regras fixas, Como ler), leve e sem lista de clientes.
+- Resumo: faixa de status, indicadores, gráfico de campos com erro (clientes e % do total), um exemplo por campo (valor igual × valor fixo) com orientação para o cockpit, campos que passaram e comparação com a validação anterior.
+- DexPara não aparece no resumo (aplicado pela equipe de validação).
+- Resumo sem textos miúdos; lista de campos com erro (do mais crítico ao menos) no lugar do gráfico; campos que passaram em destaque verde ao lado; exemplo com "Qtd. clientes"; layout se adapta a 30+ campos com erro.
+
 ## 3.3.0
 - Histórico: botão "↺ Restaurar" em cada validação (reaplica tipo de comparação, entidade, colunas de ID, chave, campos filtrados, regras De/Para e valores fixos; só os arquivos precisam ser selecionados de novo).
 - Histórico: botão "⬇ Planilha" baixa a planilha executiva daquela validação (guardada em IndexedDB; as 10 mais recentes).

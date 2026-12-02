@@ -21,7 +21,7 @@ function row(h) {
   let delta = '—';
   if (prev && s.clientSuccessRate != null && prev.summary.clientSuccessRate != null) { const d = Math.round((s.clientSuccessRate - prev.summary.clientSuccessRate) * 100) / 100; delta = `<span class="${d >= 0 ? 'delta--up' : 'delta--down'}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d)} p.p.</span>`; }
   const fields = h.appliedFieldFilter?.length ? h.appliedFieldFilter.join(', ') : 'todos em comum';
-  return `<tr><td>${esc(new Date(h.savedAt).toLocaleString('pt-BR'))}</td><td><b>${esc(h.entityName)}</b></td><td>${fmt(s.comparedPairs)}</td><td>${fmt(s.clientsValid)}</td><td>${fmt(s.clientsWithError)}</td><td>${s.clientSuccessRate == null ? 'N/A' : s.clientSuccessRate + '%'}</td><td>${delta}</td><td class="cell-clip" title="${esc(fields)}">${esc(fields)}</td><td><div class="history-actions"><button class="btn btn--primary btn--small" data-restore="${h.id}"${h.restore ? '' : ' disabled title="Validação antiga: não tem configuração guardada."'}>↺ Restaurar</button><button class="btn btn--ghost btn--small" data-xlsx="${h.id}" title="Baixar a planilha executiva desta validação">⬇ Planilha</button><button class="btn btn--ghost btn--small" data-del="${h.id}">Excluir</button></div></td></tr>`;
+  return `<tr><td>${esc(new Date(h.savedAt).toLocaleString('pt-BR'))}</td><td><b>${esc(h.entityName)}</b></td><td>${fmt(s.comparedPairs)}</td><td>${fmt(s.clientsValid)}</td><td>${fmt(s.clientsWithError)}</td><td>${s.clientSuccessRate == null ? 'N/A' : s.clientSuccessRate + '%'}</td><td>${delta}</td><td class="cell-clip" title="${esc(fields)}">${esc(fields)}</td><td><div class="history-actions"><button class="btn btn--primary btn--small" data-restore="${h.id}"${h.restore ? '' : ' disabled title="Validação antiga: não tem configuração guardada."'}>↺ Restaurar</button><button class="btn btn--ghost btn--small" data-xlsx="${h.id}" title="Baixar o resumo consolidado desta validação">⬇ Resumo</button><button class="btn btn--ghost btn--small" data-del="${h.id}">Excluir</button></div></td></tr>`;
 }
 export function initHistoryPanel() {
   $('historyList').addEventListener('click', async (e) => {
@@ -36,8 +36,8 @@ export function initHistoryPanel() {
       } else if (xlsx) {
         const h = loadHistory().find((x) => x.id === xlsx);
         const blob = await getExec(xlsx);
-        if (!blob) { alert('A planilha executiva desta validação não está mais disponível neste navegador (só as 10 validações mais recentes guardam a planilha). Refaça a validação para gerá-la novamente.'); return; }
-        dl(blob, `PlanilhaExecutiva_${h?.entityName || 'validacao'}_${String(h?.savedAt || '').replace(/[:.]/g, '-').slice(0, 19)}.xlsx`);
+        if (!blob) { alert('O resumo consolidado desta validação não está mais disponível neste navegador (só as 10 validações mais recentes guardam a planilha). Refaça a validação para gerá-la novamente.'); return; }
+        dl(blob, `Resumo Consolidado (${h?.entityName || 'validacao'}) ${String(h?.savedAt || '').replace(/[:.]/g, '-').slice(0, 19)}.xlsx`);
       }
     } catch (err) { showError(err); }
   });

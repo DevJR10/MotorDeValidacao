@@ -3,7 +3,7 @@
 import { renderHeader, renderHero, renderQuality, renderCoverage, renderRules, renderRanking } from '../dashboard/dashboard.js';
 import { initDivergenceTable, initValidatedTable } from '../dashboard/pagedTables.js';
 import { renderWarnings, showError } from './errorPanel.js';
-import { saveEntry } from './history.js';
+import { saveEntry, loadHistory } from './history.js';
 import { putExec } from './execStore.js';
 
 const $ = (id) => document.getElementById(id);
@@ -38,7 +38,7 @@ export function initResults({ workerClient, onHistory }) {
   document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target)) toggle(false); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggle(false); });
   const exp = (id, kind, prefix, label) => ($(id).onclick = () => { toggle(false); return download(kind, prefix, label); });
-  exp('exportExecutive', 'executive', 'PlanilhaExecutiva', 'Planilha executiva');
+  exp('exportExecutive', 'executive', 'Resumo Consolidado', 'Resumo consolidado');
   exp('exportDivergences', 'divergences', 'Divergencias', 'Divergências');
   exp('exportValid', 'valid', 'Validados', 'Válidos');
   exp('exportUnmatched', 'unmatched', 'SemCorrespondencia', 'Sem correspondência');
@@ -104,13 +104,22 @@ async function saveHistoryNow() {
   } catch (e) { showError(e); }
 }
 
+/** Taxa da validação anterior da mesma entidade (para o comparativo do resumo), ou null. */
+function previousRun() {
+  const list = loadHistory();
+  const cur = list.find((h) => h.id === historyId);
+  if (!cur) return null;
+  const prev = list.find((h) => h.id !== cur.id && h.entityName === cur.entityName && h.savedAt < cur.savedAt && h.summary?.clientSuccessRate != null);
+  return prev ? { rate: prev.summary.clientSuccessRate, at: prev.savedAt } : null;
+}
+
 /** Gera em segundo plano a planilha executiva desta validação e guarda no histórico (para baixar depois). */
 function queueExecutive(id) {
   clearTimeout(bgTimer);
   bgTimer = setTimeout(() => {
     bg = bg.then(async () => {
       if (exporting || id !== historyId) return;
-      try { await putExec(id, await client.export('executive')); onHistoryChanged(); } catch { /* sem espaço/IndexedDB: o histórico segue sem a planilha */ }
+      try { await putExec(id, await client.export('executive', { previous: previousRun() })); onHistoryChanged(); } catch { /* sem espaço/IndexedDB: o histórico segue sem a planilha */ }
     });
   }, 2500);
 }
@@ -134,7 +143,8 @@ async function download(kind, prefix, label) {
   $('exportProgressLabel').textContent = `Gerando ${label.toLowerCase()}…`;
   $('exportMenuBtn').disabled = true;
   try {
-    triggerDownload(await client.export(kind), `${prefix}_${currentSummary.entityName}_${stamp()}.${kind === 'validatedCsv' ? 'csv' : 'xlsx'}`);
+    const blob = await client.export(kind, kind === 'executive' ? { previous: previousRun() } : undefined);
+    triggerDownload(blob, kind === 'executive' ? `Resumo Consolidado (${currentSummary.entityName}).xlsx` : `${prefix}_${currentSummary.entityName}_${stamp()}.${kind === 'validatedCsv' ? 'csv' : 'xlsx'}`);
     $('exportProgressLabel').textContent = `${label} gerada ✓`;
     $('exportProgressBar').style.width = '100%';
     setTimeout(() => { box.hidden = true; }, 2500);

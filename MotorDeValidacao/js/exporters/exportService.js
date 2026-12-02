@@ -38,7 +38,7 @@ export async function runExport(store, kind, args, onProgress = () => {}) {
     case 'summary':
       return exportSummary(store);
     case 'executive':
-      return buildExecutiveReport(store, onProgress);
+      return buildExecutiveReport(store, onProgress, args || {});
     case 'validatedCsv':
       return exportValidatedCsv(store, onProgress);
     default:
